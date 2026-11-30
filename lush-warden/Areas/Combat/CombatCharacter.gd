@@ -54,11 +54,17 @@ func _animation_example(target):
 			var murdertween = get_tree().create_tween()
 			murdertween.tween_property(theorbofpain, "global_position", Target_Position, (0.35 * (1 + Base_Initiative)))
 			murdertween.tween_property(theorbofpain, "global_position", Starting_Position, (0.35 * (1 + Base_Initiative)))
-		
+			
 			await get_tree().create_timer(0.35 * (1 + Base_Initiative)).timeout
 			theorbofpain.hide()
-		
+			
 			await murdertween.finished
+			
+			
+		if get_node("TargetNode").is_in_group("Player"):
+			var animsprite = get_node("Sprite")
+			animsprite.play("playerready")
+			
+			
 		#running = false
-		
 	#Target_Node.command_done()
