@@ -261,4 +261,5 @@ texture = ExtResource("5_77r3b")
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1586613067]
 
 [node name="AttackMenu" parent="CanvasLayer" unique_id=589336096 instance=ExtResource("2_kcxw6")]
+visible = false
 script = ExtResource("3_0dlmo")

@@ -7,7 +7,6 @@ class_name TurnBasedAgent
 @export var On_Turn_Icon_Offset: Vector2 = Vector2(0, -175)
 
 @onready var Target_Icon: TextureRect = %TargetIcon
-@onready var On_Turn_Icon: TextureRect = %OnTurnIcon
 @onready var Attack_Resource = preload("res://Areas/Combat/AttackResource.gd")
 @onready var Spawned = false
 
@@ -39,7 +38,6 @@ func _selection_finished():
 func _ready() -> void:
 	
 	_set_target_icon()
-	_set_on_turn_icon()
 	_set_late_signals()
 	_set_group()
 	
@@ -49,16 +47,21 @@ func _input(event: InputEvent) -> void:
 		return
 	
 	var All_Enemies = get_tree().get_nodes_in_group("Enemies")
-	var Player_Target = get_tree().get_node_in_group("Player")
+	var All_Spawned_Enemies: Array[TurnBasedAgent]
+	for node in All_Enemies:
+		if node.Spawned == true:
+			All_Spawned_Enemies.append(node)
 	
-	if Target in All_Enemies:
-		_select_between_targets(event, All_Enemies)
+	var Player_Target = get_tree().get_first_node_in_group("Player")
+	
+	if Target in All_Spawned_Enemies:
+		_select_between_targets(event, All_Spawned_Enemies)
 	elif Target in Player_Target:
 		_select_between_targets(event, Player_Target)
 		
-	if event.is_action_pressed("Select") and Target.Spawned == true:
+	if event.is_action_pressed("Interact") and Target.Spawned == true:
 		_confirm_target()
-	if event.is_action_pressed("Cancel"):
+	if event.is_action_pressed("Return"):
 		_cancel_targeting()
 
 func _confirm_target():
@@ -72,16 +75,6 @@ func _confirm_target():
 func set_active(boolean: bool) -> void:
 	
 	Is_Active = boolean
-	
-	if Is_Active:
-		On_Turn_Icon.show()
-	else:
-		On_Turn_Icon.hide()
-
-func _set_on_turn_icon():
-	
-	On_Turn_Icon.hide()
-	On_Turn_Icon.global_position = get_parent().global_position -(On_Turn_Icon.get_global_rect().size / 2) + On_Turn_Icon_Offset
 
 func _cancel_targeting():
 	
@@ -96,25 +89,27 @@ func _select_between_targets(event: InputEvent, targets: Array):
 	var Select_Left = event.is_action_pressed("Left")
 	var Select_Right = event.is_action_pressed("Right")
 	
-	if not Select_Left or Select_Right:
+	if not (Select_Left or Select_Right):
 		return
 	
 	if Select_Left:
+		Current_Target_Index += 1
+		if Current_Target_Index > targets.size() - 1:
+			Current_Target_Index = 0
+	if Select_Right:
 		Current_Target_Index -= 1
 		if Current_Target_Index < 0:
 			Current_Target_Index = targets.size() - 1
-	elif Select_Right:
-		Current_Target_Index -= 1
-		if Current_Target_Index > targets.size():
-			Current_Target_Index = 0
 	
 	_deselect_all_targets()
 	Target = targets[Current_Target_Index]
 	Target.set_target()
+	
+	print("Now targetting: ", Target.get_parent().name)
 
 func _deselect_all_targets():
 	
-	var All_Targets = get_tree().get_all_nodes_in("Enemies") + get_tree().get_all_nodes_in("Player")
+	var All_Targets = get_tree().get_nodes_in_group("Enemies") + get_tree().get_nodes_in_group("Player")
 	
 	for target in All_Targets:
 		target.Target_Icon.hide()
@@ -146,14 +141,14 @@ func _on_attack_pressed(command: Resource) -> void:
 	if not Is_Active:
 		return
 		
-	#Selected_Attack = command
-	#
-	#if command.Target_Type == Attack_Resource.Target_Type.Enemy:
-		#Target = get_tree().get_first_node_in_group("Enemies")
-	#elif command.Target_Type == Attack_Resource.Target_Type.Player:
-		#Target = get_tree().get_first_node_in_group("Player")
-		#
-	#Target.set_target()
+	Selected_Attack = command
+	
+	if is_in_group("Player"):
+		Target = get_tree().get_first_node_in_group("Enemies")
+	elif is_in_group("Enemies"):
+		Target = get_tree().get_first_node_in_group("Player")
+		
+	Target.set_target()
 
 func set_target():
 	
