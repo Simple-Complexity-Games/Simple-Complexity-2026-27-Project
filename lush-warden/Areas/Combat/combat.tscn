@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://coikg87dob56u"]
 
-[ext_resource type="Texture2D" uid="uid://dw61n1xav58rw" path="res://Assets/Henson.jpg" id="1_fgds1"]
 [ext_resource type="Script" uid="uid://d4kii17tts1uv" path="res://Areas/Combat/CombatCharacter.gd" id="1_hcbub"]
 [ext_resource type="PackedScene" uid="uid://o5nfjbprwp7x" path="res://Areas/Combat/TurnBasedController.tscn" id="1_jfklj"]
 [ext_resource type="PackedScene" uid="uid://ccm4e5yqw4c57" path="res://Areas/Combat/TargetNode.tscn" id="2_0dlmo"]
 [ext_resource type="PackedScene" uid="uid://bbrysr4unum5v" path="res://Areas/Combat/AttackMenu.tscn" id="2_kcxw6"]
 [ext_resource type="Script" uid="uid://doot1u4v4seih" path="res://Areas/Combat/AttackMenu.gd" id="3_0dlmo"]
+[ext_resource type="Texture2D" uid="uid://dlto43cladgqn" path="res://Areas/Combat/animat1ons.png" id="4_jfklj"]
 [ext_resource type="Texture2D" uid="uid://wb527yk2dusv" path="res://Areas/Combat/Agony.png" id="5_77r3b"]
 [ext_resource type="Resource" uid="uid://dk0ecxrocndnp" path="res://Areas/Combat/FastAttack.tres" id="5_mwrcc"]
 [ext_resource type="Resource" uid="uid://cn4l72r1uh5n6" path="res://Areas/Combat/MediumAttack.tres" id="6_jfklj"]
@@ -27,6 +27,58 @@ region = Rect2(192, 0, 96, 64)
 [sub_resource type="AtlasTexture" id="AtlasTexture_eqc7l"]
 atlas = ExtResource("7_mwrcc")
 region = Rect2(288, 0, 96, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w5d6f"]
+atlas = ExtResource("4_jfklj")
+region = Rect2(0, 0, 210, 210)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qvui3"]
+atlas = ExtResource("4_jfklj")
+region = Rect2(210, 0, 210, 210)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jjtul"]
+atlas = ExtResource("4_jfklj")
+region = Rect2(420, 0, 210, 210)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lsx02"]
+atlas = ExtResource("4_jfklj")
+region = Rect2(630, 0, 210, 210)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xqy2t"]
+atlas = ExtResource("4_jfklj")
+region = Rect2(840, 0, 210, 210)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kqt0x"]
+atlas = ExtResource("4_jfklj")
+region = Rect2(1050, 0, 210, 210)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h4t60"]
+atlas = ExtResource("4_jfklj")
+region = Rect2(1260, 0, 210, 210)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kj3vy"]
+atlas = ExtResource("4_jfklj")
+region = Rect2(1470, 0, 210, 210)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vd4en"]
+atlas = ExtResource("4_jfklj")
+region = Rect2(1680, 0, 210, 210)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yd06g"]
+atlas = ExtResource("4_jfklj")
+region = Rect2(1890, 0, 210, 210)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kw6yr"]
+atlas = ExtResource("4_jfklj")
+region = Rect2(2100, 0, 210, 210)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_da1f0"]
+atlas = ExtResource("4_jfklj")
+region = Rect2(2310, 0, 210, 210)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cafy7"]
+atlas = ExtResource("4_jfklj")
+region = Rect2(2520, 0, 210, 210)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_vxg2r"]
 animations = [{
@@ -55,6 +107,50 @@ animations = [{
 "loop": 0,
 "name": &"murderorbshoot",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w5d6f")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qvui3")
+}, {
+"duration": 0.3,
+"texture": SubResource("AtlasTexture_jjtul")
+}, {
+"duration": 0.3,
+"texture": SubResource("AtlasTexture_lsx02")
+}, {
+"duration": 0.4,
+"texture": SubResource("AtlasTexture_xqy2t")
+}, {
+"duration": 0.4,
+"texture": SubResource("AtlasTexture_kqt0x")
+}, {
+"duration": 0.4,
+"texture": SubResource("AtlasTexture_h4t60")
+}, {
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_kj3vy")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_vd4en")
+}, {
+"duration": 1.2,
+"texture": SubResource("AtlasTexture_yd06g")
+}, {
+"duration": 1.2,
+"texture": SubResource("AtlasTexture_kw6yr")
+}, {
+"duration": 1.6,
+"texture": SubResource("AtlasTexture_da1f0")
+}, {
+"duration": 2.4,
+"texture": SubResource("AtlasTexture_cafy7")
+}],
+"loop": 0,
+"name": &"playerready",
+"speed": 15.0
 }]
 
 [node name="Combat" type="Node2D" unique_id=2140955922]
@@ -77,12 +173,12 @@ limit_bottom = 1080
 position = Vector2(981, 898)
 script = ExtResource("1_hcbub")
 
-[node name="Sprite" type="Sprite2D" parent="Player" unique_id=283863487]
+[node name="Sprite" type="AnimatedSprite2D" parent="Player" unique_id=1573023123]
 visible = false
-modulate = Color(0, 1, 0.50980395, 1)
-position = Vector2(3, -3)
-scale = Vector2(0.38495576, 0.38495576)
-texture = ExtResource("1_fgds1")
+position = Vector2(537, 383)
+scale = Vector2(6, 6)
+sprite_frames = SubResource("SpriteFrames_vxg2r")
+animation = &"playerready"
 
 [node name="TargetNode" parent="Player" unique_id=260314735 instance=ExtResource("2_0dlmo")]
 Target_Character_Type = 1
@@ -165,4 +261,5 @@ texture = ExtResource("5_77r3b")
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1586613067]
 
 [node name="AttackMenu" parent="CanvasLayer" unique_id=589336096 instance=ExtResource("2_kcxw6")]
+visible = false
 script = ExtResource("3_0dlmo")
