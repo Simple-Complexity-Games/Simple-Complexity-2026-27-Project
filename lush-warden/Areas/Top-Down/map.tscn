@@ -182,7 +182,6 @@ unique_name_in_owner = true
 autostart = true
 
 [node name="Esc_Menu" parent="." unique_id=1543293853 instance=ExtResource("8_xmgo7")]
-visible = false
 z_index = 2
 offset_left = 2880.0
 offset_top = 1624.0
@@ -192,3 +191,5 @@ offset_transform_enabled = true
 offset_transform_scale = Vector2(4, 4)
 
 [connection signal="timeout" from="Encounter_Timer" to="Top_Down_Player" method="_on_encounter_timer_timeout"]
+
+[editable path="Esc_Menu"]
