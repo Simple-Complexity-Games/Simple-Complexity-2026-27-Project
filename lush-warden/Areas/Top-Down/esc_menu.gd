@@ -11,7 +11,6 @@ extends Control
 @onready var Resume_Button = get_node("Main_Menu_Container/Resume_Button")
 @onready var Options_Button = get_node("Main_Menu_Container/Options_Button")
 @onready var Quit_Button = get_node("Main_Menu_Container/Back_Button")
-@onready var Reset_Demo_Button = get_node("Main_Menu_Container/Reset_Demo_Button")
 # Options Menu
 @onready var Options_Menu_Label = get_node("Options_Menu_Label")
 @onready var Options_Menu_Container = get_node("Options_Menu_Container")

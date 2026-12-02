@@ -24,6 +24,7 @@ anchor_right = 0.25
 anchor_bottom = 0.25
 grow_horizontal = 2
 grow_vertical = 2
+scale = Vector2(4, 4)
 mouse_filter = 1
 theme = ExtResource("1_0raq1")
 script = ExtResource("2_e7lhp")
@@ -1503,10 +1504,6 @@ offset_right = 1846.0
 offset_bottom = 1015.0
 theme_override_font_sizes/font_size = 33
 text = "Fight"
-
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1572461817]
-position = Vector2(960, 536)
-zoom = Vector2(1.05, 1.05)
 
 [connection signal="button_down" from="Main_Menu_Container/Resume_Button" to="." method="_on_resume_button_button_down"]
 [connection signal="mouse_entered" from="Main_Menu_Container/Resume_Button" to="." method="_on_resume_button_mouse_entered"]

@@ -1155,7 +1155,7 @@ func Create_Config(config_file):
 	config_file.set_value("Controls", "Jump", ["k32", "k67"])
 	config_file.set_value("Controls", "Interact", ["k69", "k88"])
 	config_file.set_value("Controls", "Return", ["k4194325", "k90"])
-	config_file.set_value("Controls", "Artifacts", ["k81", "k83"])
+	config_file.set_value("Controls", "Artifacts", ["k81", "k16"])
 	config_file.set_value("Controls", "Menu", ["k27", "k77"])
 	
 	
