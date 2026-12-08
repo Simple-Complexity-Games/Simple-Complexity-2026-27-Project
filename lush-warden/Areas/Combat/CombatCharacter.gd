@@ -21,8 +21,8 @@ func _ready() -> void:
 		get_node("Sprite").show()
 	
 		print(name, " readied with initiative of ", Base_Initiative)
-		var Health_Percentage = Current_Health / Maximum_Health * 100
-		print(name, " has ", Health_Percentage, "% health remaining")
+		var Health_Percentage = int(100 * (float(Current_Health) / float(Maximum_Health)))
+		print(name, " has ", Health_Percentage, "% health remaining.")
 
 func _on_character_action(target: TurnBasedAgent, attack: Resource):
 	

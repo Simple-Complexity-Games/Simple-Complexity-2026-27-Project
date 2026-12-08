@@ -1,10 +1,9 @@
 extends Node
 class_name TurnBasedAgent
 
+@export var Chracter_Resource: Resource
 @export var Target_Character_Type: Character_Type
-@export var Enemy_Class: Resource
-@export var Target_Icon_Offset: Vector2 = Vector2(175, 0)
-@export var On_Turn_Icon_Offset: Vector2 = Vector2(0, -175)
+@export var Target_Icon_Offset: Vector2 = Vector2(0, -250)
 
 @onready var Target_Icon: TextureRect = %TargetIcon
 @onready var Attack_Resource = preload("res://Areas/Combat/AttackResource.gd")
@@ -37,6 +36,8 @@ func _selection_finished():
 
 func _ready() -> void:
 	
+	print(sqrt(1111))
+	
 	_set_target_icon()
 	_set_late_signals()
 	_set_group()
@@ -67,7 +68,7 @@ func _input(event: InputEvent) -> void:
 func _confirm_target():
 	
 	Target_Confirmed.emit(Target, Selected_Attack)
-	print(get_parent().name, " makes a ", Selected_Attack.name, " aimed at ", Target.name)
+	print(get_parent().name, " makes a ", Selected_Attack.name, " aimed at ", Target.get_parent().name)
 	_deselect_all_targets()
 	set_active(false)
 	Target = null
