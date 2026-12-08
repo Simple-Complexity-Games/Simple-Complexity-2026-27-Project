@@ -79,6 +79,7 @@ text = "Lushwarden"
 horizontal_alignment = 1
 
 [node name="Main_Menu_Container" type="VBoxContainer" parent="." unique_id=260904405]
+visible = false
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.267
@@ -156,7 +157,6 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Options_Menu_Container" type="VBoxContainer" parent="." unique_id=1832391519]
-visible = false
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.267
@@ -426,7 +426,6 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Video_Menu_Container" type="VBoxContainer" parent="." unique_id=1112060422]
-visible = false
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.267
@@ -640,6 +639,7 @@ theme_override_styles/hover_pressed_mirrored = ExtResource("6_fdv7x")
 text = "Done"
 
 [node name="Controls_Menu_Container" type="Control" parent="." unique_id=1596897164]
+visible = false
 layout_mode = 1
 anchor_left = 0.267
 anchor_top = 0.43
