@@ -7,12 +7,12 @@ class_name PlayerCharacterResource
 
 var Below_50 = false
 var Below_25 = false
-
+var Dead = false
 
 signal Im_Dying
 signal AAAAAAAAAAAAAAHHHH_IM_DYING_PLEASE_HELP_ME
 
-func _damage_taken(damage):
+func damage_taken(damage):
 	
 	Current_Health -= damage
 	if Current_Health < (Max_Health / 2) and Below_50 == false:
@@ -23,3 +23,7 @@ func _damage_taken(damage):
 		AAAAAAAAAAAAAAHHHH_IM_DYING_PLEASE_HELP_ME.emit()
 	if Current_Health < 0:
 		Current_Health = 0
+		has_died()
+		
+func has_died():
+	Dead = true

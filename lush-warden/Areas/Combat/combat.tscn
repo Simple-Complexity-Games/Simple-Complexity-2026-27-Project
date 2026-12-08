@@ -200,6 +200,7 @@ frame = 6
 frame_progress = 1.0
 
 [node name="TargetNode" parent="Enemy1" unique_id=1386530628 instance=ExtResource("2_0dlmo")]
+Target_Icon_Offset = Vector2(0, -200)
 FastAttack = ExtResource("5_mwrcc")
 MediumAttack = ExtResource("6_jfklj")
 SlowAttack = ExtResource("7_kpwxl")
@@ -261,5 +262,4 @@ texture = ExtResource("5_77r3b")
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1586613067]
 
 [node name="AttackMenu" parent="CanvasLayer" unique_id=589336096 instance=ExtResource("2_kcxw6")]
-visible = false
 script = ExtResource("3_0dlmo")
