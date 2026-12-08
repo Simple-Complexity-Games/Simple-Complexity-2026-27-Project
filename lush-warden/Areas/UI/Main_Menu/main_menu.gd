@@ -355,7 +355,7 @@ func _process(_delta) -> void:
 			pass
 		elif below_focused_control:
 			below_focused_control.grab_focus()
-	elif Input.is_action_just_pressed("Jump"):
+	elif Input.is_action_just_pressed("Interact"):
 		if focus_owner is not OptionButton and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 			keyboard_navigation_mode = true
 			warping = true
