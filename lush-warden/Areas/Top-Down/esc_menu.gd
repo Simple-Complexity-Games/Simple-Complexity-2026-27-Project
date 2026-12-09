@@ -453,7 +453,7 @@ func _process(_delta) -> void:
 			action_hold_count = 8
 		
 		if Input.is_action_just_pressed("Escape"):
-			_on_window_mode_button_item_selected(Button_To_WindowMode_Index_Dict.find_key(DisplayServer.window_get_mode()))
+			_on_window_mode_button_item_selected(Button_To_WindowMode_Index_Dict.find_key(DisplayServer.window_get_mode()), true)
 			if InputMap.action_get_events("ui_up").size() > 0:
 				Apply_Config(config)
 				InputMap.action_erase_events("ui_up")
@@ -994,9 +994,11 @@ func _on_window_mode_button_mouse_entered():
 	Hover_SFX_Player.playing = true
 	Window_Mode_Button.grab_focus()
 func _on_window_mode_button_button_down():
-	if not in_popup_menu:
-		in_popup_menu = true
+	in_popup_menu = true
 	focus_owner = get_viewport().gui_get_focus_owner()
+	hovered_window_mode_button_item = focus_owner.selected
+	if focus_owner is OptionButton and focus_owner.get_popup().visible:
+		focus_owner.button_pressed = false
 	if InputMap.action_get_events("Up").size() > 0:
 		InputMap.action_add_event("ui_up", InputMap.action_get_events("Up")[0])
 	if InputMap.action_get_events("Up").size() > 1:
@@ -1007,9 +1009,10 @@ func _on_window_mode_button_button_down():
 		InputMap.action_add_event("ui_down", InputMap.action_get_events("Down")[1])
 func _on_window_mode_button_item_focused(index):
 	hovered_window_mode_button_item = index
-func _on_window_mode_button_item_selected(index):
+func _on_window_mode_button_item_selected(index, called_externally = false):
 	in_popup_menu = false
-	focus_owner.get_popup().hide()
+	if not called_externally:
+		focus_owner.get_popup().hide()
 	Change_Override_Config("display/window/size/mode", Button_To_WindowMode_Index_Dict.get(index))
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
@@ -1052,11 +1055,15 @@ func Close_Menu():
 	#GameManager.set("pos_x", 22)
 	menu_open = false
 	self.visible = false
+	get_parent().get_node("Encounter_Timer").paused = false
 
 func Open_Menu():
 	menu_open = true
 	Load_Main_Menu()
 	self.visible = true
+	get_parent().get_node("Encounter_Timer").paused = true
+	keyboard_navigation_mode = true
+	warping = true
 
 func Test_Combat():
 	get_tree().change_scene_to_file("res://Areas/Combat/combat.tscn")

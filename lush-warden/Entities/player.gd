@@ -3,7 +3,7 @@ extends CharacterBody2D
 @onready var main_menu = preload("res://Areas/UI/Main_Menu/Main_Menu.tscn")
 @export var parent_map_node = ""
 
-const SPEED = 650.0
+const SPEED = 850.0
 const ACCELERATION = 200
 const DECELERATION = 200
 const JUMP_VELOCITY = -3000.0

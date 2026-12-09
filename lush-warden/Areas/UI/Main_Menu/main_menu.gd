@@ -451,7 +451,8 @@ func _process(_delta) -> void:
 		action_hold_count = 8
 	
 	if Input.is_action_just_pressed("Escape"):
-		_on_window_mode_button_item_selected(Button_To_WindowMode_Index_Dict.find_key(DisplayServer.window_get_mode()))
+		if Video_Menu_Container.visible == true:
+			await _on_window_mode_button_item_selected(Button_To_WindowMode_Index_Dict.find_key(DisplayServer.window_get_mode()), true)
 		if InputMap.action_get_events("ui_up").size() > 0:
 			Apply_Config(config)
 			InputMap.action_erase_events("ui_up")
@@ -1020,7 +1021,7 @@ func _on_window_mode_button_button_down():
 		InputMap.action_add_event("ui_down", InputMap.action_get_events("Down")[1])
 func _on_window_mode_button_item_focused(index):
 	hovered_window_mode_button_item = index
-func _on_window_mode_button_item_selected(index):
+func _on_window_mode_button_item_selected(index, called_externally = false):
 	in_popup_menu = false
 	focus_owner.get_popup().hide()
 	Change_Override_Config("display/window/size/mode", Button_To_WindowMode_Index_Dict.get(index))
