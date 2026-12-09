@@ -156,7 +156,7 @@ theme_override_styles/hover = ExtResource("7_jewm6")
 theme_override_styles/hover_mirrored = ExtResource("7_jewm6")
 theme_override_styles/hover_pressed = ExtResource("7_jewm6")
 theme_override_styles/hover_pressed_mirrored = ExtResource("7_jewm6")
-text = "Reset Demo"
+text = "Reset Saved Parameters"
 
 [node name="Options_Menu_Label" type="RichTextLabel" parent="." unique_id=863187195 groups=["Hoverable"]]
 visible = false

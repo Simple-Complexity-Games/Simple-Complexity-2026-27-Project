@@ -262,10 +262,13 @@ var config_update_cooldown_timer
 
 # Main menu status vars
 var menu_open = false
+var menu_open_timer = Timer.new()
 #endregion
 
 
 func _ready() -> void:
+	menu_open_timer.start(0)
+	
 	# This dict has to be defined in _ready() because it contains @onready vars which are not loaded until then
 	Rebind_Action_To_Primary_Icon_Node_Dict = {"Left":Left_Bind_1, "Right":Right_Bind_1, 
 	"Up":Up_Bind_1, "Down":Down_Bind_1, "Jump":Jump_Bind_1, "Interact":Interact_Bind_1, "Return":Return_Bind_1, "Menu":Menu_Bind_1, "Artifacts":Artifacts_Bind_1}
@@ -295,10 +298,13 @@ func _ready() -> void:
 	get_node("Video_Menu_Container/Window_Mode_Button").get_popup().canvas_item_default_texture_filter = TEXTURE_FILTER_NEAREST
 
 func _process(_delta) -> void:
-	if Input.is_action_just_pressed("Menu") and menu_open == false:
-		Open_Menu()
+	if Input.is_action_just_pressed("Menu"):
+		if menu_open == false:
+			Open_Menu()
+		else:
+			Close_Menu()
 	
-	if Input.is_action_just_pressed("Escape") and menu_open:
+	if (Input.is_action_just_pressed("Return") or Input.is_action_just_pressed("Menu")) and menu_open:
 		keyboard_navigation_mode = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		Set_Hoverable_Control_Mouse_Filters_To_List(mouse_filters)
@@ -330,14 +336,14 @@ func _process(_delta) -> void:
 				warping = true
 			
 			action_hold_count = 1
-		elif Input.is_action_just_pressed("Right"):
+		if Input.is_action_just_pressed("Right"):
 			# Mouse hiding
 			if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 				keyboard_navigation_mode = true
 				warping = true
 			
 			action_hold_count = 1
-		elif Input.is_action_just_pressed("Up"):
+		if Input.is_action_just_pressed("Up"):
 			if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 				keyboard_navigation_mode = true
 				warping = true
@@ -347,7 +353,7 @@ func _process(_delta) -> void:
 				pass
 			elif above_focused_control:
 				above_focused_control.grab_focus()
-		elif Input.is_action_just_pressed("Down"):
+		if Input.is_action_just_pressed("Down"):
 			if Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 				keyboard_navigation_mode = true
 				warping = true
@@ -357,22 +363,23 @@ func _process(_delta) -> void:
 				pass
 			elif below_focused_control:
 				below_focused_control.grab_focus()
-		elif Input.is_action_just_pressed("Interact"):
+		if Input.is_action_just_pressed("Interact"):
 			if focus_owner is not OptionButton and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:
 				keyboard_navigation_mode = true
 				warping = true
 			# Handle menu interactions with the select / jump action in keyboard mode
 			focus_owner = get_viewport().gui_get_focus_owner()
+			print(focus_owner)
 			if focus_owner is OptionButton:
 				# Show the OptionButton popup menu and bind ui_up and ui_down actions to allow the hovered item
 				# in the OptionButton to be changed. It's jank but works.
 				if focus_owner.get_popup().visible == false and not in_popup_menu:
 					focus_owner.show_popup()
-					if InputMap.action_get_events("Up").size() > 0:
+					if InputMap.action_get_events("Up").size() == 1:
 						InputMap.action_add_event("ui_up", InputMap.action_get_events("Up")[0])
 					if InputMap.action_get_events("Up").size() > 1:
 						InputMap.action_add_event("ui_up", InputMap.action_get_events("Up")[1])
-					if InputMap.action_get_events("Down").size() > 0:
+					if InputMap.action_get_events("Down").size() == 1:
 						InputMap.action_add_event("ui_down", InputMap.action_get_events("Down")[0])
 					if InputMap.action_get_events("Down").size() > 1:
 						InputMap.action_add_event("ui_down", InputMap.action_get_events("Down")[1])
@@ -452,7 +459,7 @@ func _process(_delta) -> void:
 			slider_drag_step_timer.time_left = 0.0
 			action_hold_count = 8
 		
-		if Input.is_action_just_pressed("Escape"):
+		if Input.is_action_just_pressed("Return") or Input.is_action_just_pressed("Menu"):
 			_on_window_mode_button_item_selected(Button_To_WindowMode_Index_Dict.find_key(DisplayServer.window_get_mode()), true)
 			if InputMap.action_get_events("ui_up").size() > 0:
 				Apply_Config(config)
@@ -462,6 +469,8 @@ func _process(_delta) -> void:
 				Load_Options_Menu()
 			elif Options_Menu_Container.visible == true:
 				Load_Main_Menu()
+			elif Main_Menu_Container.visible == true and Input.is_action_just_pressed("Return"):
+				Close_Menu()
 		if Input.is_action_just_pressed("Fullscreen"):
 			if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
 				if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
@@ -873,7 +882,7 @@ func _input(event):
 			Set_Hoverable_Control_Mouse_Filters_To_List(mouse_filters)
 			InputMap.action_erase_events("ui_up")
 			InputMap.action_erase_events("ui_down")
-	if event is InputEventMouseMotion:
+	if event is InputEventMouseMotion and menu_open_timer.time_left == 0:
 		if (
 				((last_mouse_hover_position.distance_to(mouse_hide_position) < 50
 				and event.relative.length() > 3) or event.relative.length() > 300)
@@ -1058,6 +1067,7 @@ func Close_Menu():
 	get_parent().get_node("Encounter_Timer").paused = false
 
 func Open_Menu():
+	menu_open_timer.start(3)
 	menu_open = true
 	Load_Main_Menu()
 	self.visible = true
@@ -1296,6 +1306,13 @@ func _notification(what):
 		if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 			Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
 	elif what == NOTIFICATION_WM_MOUSE_EXIT:
+		keyboard_navigation_mode = false
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		if mouse_filters.size() > 0:
+			Set_Hoverable_Control_Mouse_Filters_To_List(mouse_filters)
+		InputMap.action_erase_events("ui_up")
+		InputMap.action_erase_events("ui_down")
+	elif what == NOTIFICATION_FOCUS_EXIT:
 		keyboard_navigation_mode = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		if mouse_filters.size() > 0:

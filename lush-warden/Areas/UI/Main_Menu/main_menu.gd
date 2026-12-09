@@ -297,7 +297,7 @@ func _process(_delta) -> void:
 	if Music_Player.playing == false:
 		Music_Player.playing = true
 	
-	if Input.is_action_just_pressed("Escape"):
+	if Input.is_action_just_pressed("Return") or Input.is_action_just_pressed("Menu"):
 		keyboard_navigation_mode = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		Set_Hoverable_Control_Mouse_Filters_To_List(mouse_filters)
@@ -366,11 +366,11 @@ func _process(_delta) -> void:
 			# in the OptionButton to be changed. It's jank but works.
 			if focus_owner.get_popup().visible == false and not in_popup_menu:
 				focus_owner.show_popup()
-				if InputMap.action_get_events("Up").size() > 0:
+				if InputMap.action_get_events("Up").size() == 1:
 					InputMap.action_add_event("ui_up", InputMap.action_get_events("Up")[0])
 				if InputMap.action_get_events("Up").size() > 1:
 					InputMap.action_add_event("ui_up", InputMap.action_get_events("Up")[1])
-				if InputMap.action_get_events("Down").size() > 0:
+				if InputMap.action_get_events("Down").size() == 1:
 					InputMap.action_add_event("ui_down", InputMap.action_get_events("Down")[0])
 				if InputMap.action_get_events("Down").size() > 1:
 					InputMap.action_add_event("ui_down", InputMap.action_get_events("Down")[1])
@@ -450,7 +450,7 @@ func _process(_delta) -> void:
 		slider_drag_step_timer.time_left = 0.0
 		action_hold_count = 8
 	
-	if Input.is_action_just_pressed("Escape"):
+	if Input.is_action_just_pressed("Return") or Input.is_action_just_pressed("Menu"):
 		if Video_Menu_Container.visible == true:
 			await _on_window_mode_button_item_selected(Button_To_WindowMode_Index_Dict.find_key(DisplayServer.window_get_mode()), true)
 		if InputMap.action_get_events("ui_up").size() > 0:
@@ -535,10 +535,10 @@ func _on_reset_demo_button_button_down() -> void:
 	Hover_SFX_Player.playing = true
 	
 	var dir_access = DirAccess.open("user://")
-	if FileAccess.file_exists("user://fox_killed.txt"):
-		dir_access.remove("user://fox_killed.txt")
-	if FileAccess.file_exists("user://fox_spawned.txt"):
-		dir_access.remove("user://fox_spawned.txt")
+	if FileAccess.file_exists("user://fog_state.png"):
+		dir_access.remove("user://fog_state.png")
+	if FileAccess.file_exists("user://player_save_1.txt"):
+		dir_access.remove("user://player_save_1.txt")
 	Create_Config(config)
 	Save_Config(config)
 	Apply_Config(config)
@@ -1023,7 +1023,8 @@ func _on_window_mode_button_item_focused(index):
 	hovered_window_mode_button_item = index
 func _on_window_mode_button_item_selected(index, called_externally = false):
 	in_popup_menu = false
-	focus_owner.get_popup().hide()
+	if not called_externally:
+		focus_owner.get_popup().hide()
 	Change_Override_Config("display/window/size/mode", Button_To_WindowMode_Index_Dict.get(index))
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)

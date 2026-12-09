@@ -16,6 +16,9 @@ var speed = FOG_CLEARING_SPEED
 var fog_texture
 
 var encounter_roll_period = 1
+var encounter_chance = 50
+var retracing_encounter_chance_modifier = 0.7
+var unsuccessful_encounter_rolls = 0
 
 
 func _ready():
@@ -57,11 +60,15 @@ func _process(delta: float) -> void:
 	move_and_slide()
 
 func _on_encounter_timer_timeout():
-	var chance
-	if speed == RETRACING_SPEED:
-		chance = 22
-	else:
-		chance = 15
+	if unsuccessful_encounter_rolls % 2 == 0 and encounter_chance <= 10:
+		encounter_chance += 1
 	
-	if randi_range(0, chance) == 0:
+	var temp_encounter_chance = encounter_chance
+	if speed == RETRACING_SPEED:
+		temp_encounter_chance *= retracing_encounter_chance_modifier
+	
+	if randi_range(0, temp_encounter_chance) == 0:
+		unsuccessful_encounter_rolls = 0
 		get_tree().change_scene_to_file("res://Areas/Combat/combat.tscn")
+	else:
+		unsuccessful_encounter_rolls += 1
