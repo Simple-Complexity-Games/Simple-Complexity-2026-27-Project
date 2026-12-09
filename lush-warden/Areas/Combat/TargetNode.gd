@@ -1,7 +1,8 @@
 extends Node
 class_name TurnBasedAgent
 
-@export var Chracter_Resource: Resource
+@export var Character_Resource: Resource
+@export var Possible_Enemy_Types: Array[Resource]
 @export var Target_Character_Type: Character_Type
 @export var Target_Icon_Offset: Vector2 = Vector2(0, -250)
 
@@ -36,12 +37,28 @@ func _selection_finished():
 
 func _ready() -> void:
 	
-	print(sqrt(1111))
-	
 	_set_target_icon()
 	_set_late_signals()
 	_set_group()
+	_determine_character_type()
 	
+
+func _determine_character_type():
+	
+	_set_possible_enemy_types()
+	
+	if is_in_group("Player"):
+		Character_Resource = PlayerCharacterResource
+	elif is_in_group("Enemies"):
+		Possible_Enemy_Types.pick_random()
+	
+
+func _set_possible_enemy_types():
+	pass
+	
+	Possible_Enemy_Types = [MossyDeerResource, LargeToadResource, ]
+	
+
 func _input(event: InputEvent) -> void:
 	
 	if not Target: 
