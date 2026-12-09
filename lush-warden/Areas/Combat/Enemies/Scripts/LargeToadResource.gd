@@ -1,0 +1,24 @@
+extends Resource
+class_name LargeToadResource
+
+var Dead = false
+
+#Base stats
+@export var Max_Health := 100
+@export var Current_Health := 100
+@export var Attack_Strength := 0.8
+
+#Sets number of hits and avoidance method. 1 = block, 2 = strafe, 3 = backstep
+@export var Fast_Pattern = [3]
+@export var Medium_Pattern = [1]
+@export var Slow_Pattern = [2, 2, 3]
+
+func _damage_taken(damage):
+	
+	Current_Health -= damage
+	if Current_Health < 0:
+		Current_Health = 0
+		has_died()
+		
+func has_died():
+	Dead = true
