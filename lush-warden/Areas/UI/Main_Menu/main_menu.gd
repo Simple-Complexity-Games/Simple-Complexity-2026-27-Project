@@ -275,6 +275,8 @@ func _ready() -> void:
 	slider_drag_step_timer = get_tree().create_timer(0.0, true, true)
 	config_update_cooldown_timer = get_tree().create_timer(0.01, true, false)
 	
+	Window_Mode_Button.button_pressed = true
+	_on_window_mode_button_item_selected(Window_Mode_Index_Dict.find_key(DisplayServer.window_get_mode()), true)
 	
 	Load_Main_Menu()
 	
@@ -365,6 +367,7 @@ func _process(_delta) -> void:
 			# Show the OptionButton popup menu and bind ui_up and ui_down actions to allow the hovered item
 			# in the OptionButton to be changed. It's jank but works.
 			if focus_owner.get_popup().visible == false and not in_popup_menu:
+				_on_window_mode_button_button_down()
 				focus_owner.show_popup()
 				if InputMap.action_get_events("Up").size() == 1:
 					InputMap.action_add_event("ui_up", InputMap.action_get_events("Up")[0])
@@ -465,7 +468,7 @@ func _process(_delta) -> void:
 		if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
 			if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 				Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
-				Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
+				#Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 			previous_window_mode = DisplayServer.window_get_mode()
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 			Window_Mode_Button.selected = Window_Mode_Index_Dict.find_key(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -1008,8 +1011,8 @@ func _on_window_mode_button_mouse_entered():
 	Hover_SFX_Player.playing = true
 	Window_Mode_Button.grab_focus()
 func _on_window_mode_button_button_down():
-	if not in_popup_menu:
-		in_popup_menu = true
+	in_popup_menu = true
+	Window_Mode_Button.select(Button_To_WindowMode_Index_Dict.find_key(DisplayServer.window_get_mode()))
 	focus_owner = get_viewport().gui_get_focus_owner()
 	if InputMap.action_get_events("Up").size() > 0:
 		InputMap.action_add_event("ui_up", InputMap.action_get_events("Up")[0])
@@ -1028,7 +1031,7 @@ func _on_window_mode_button_item_selected(index, called_externally = false):
 	Change_Override_Config("display/window/size/mode", Button_To_WindowMode_Index_Dict.get(index))
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
-		Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
+		#Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 	DisplayServer.window_set_mode(Window_Mode_Index_Dict.get(index))
 	InputMap.action_erase_events("ui_up")
 	InputMap.action_erase_events("ui_down")

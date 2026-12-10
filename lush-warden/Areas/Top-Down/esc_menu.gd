@@ -475,7 +475,7 @@ func _process(_delta) -> void:
 			if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
 				if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 					Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
-					Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
+					#Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 				previous_window_mode = DisplayServer.window_get_mode()
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 				Window_Mode_Button.selected = Window_Mode_Index_Dict.find_key(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -1025,7 +1025,7 @@ func _on_window_mode_button_item_selected(index, called_externally = false):
 	Change_Override_Config("display/window/size/mode", Button_To_WindowMode_Index_Dict.get(index))
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
-		Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
+		#Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 	DisplayServer.window_set_mode(Window_Mode_Index_Dict.get(index))
 	InputMap.action_erase_events("ui_up")
 	InputMap.action_erase_events("ui_down")
@@ -1064,14 +1064,14 @@ func Close_Menu():
 	#GameManager.set("pos_x", 22)
 	menu_open = false
 	self.visible = false
-	get_parent().get_node("Encounter_Timer").paused = false
+	get_parent().get_node("Encounter_Timer").set_paused(false)
 
 func Open_Menu():
 	menu_open_timer.start(3)
 	menu_open = true
 	Load_Main_Menu()
 	self.visible = true
-	get_parent().get_node("Encounter_Timer").paused = true
+	get_parent().get_node("Encounter_Timer").set_paused(true)
 	keyboard_navigation_mode = true
 	warping = true
 
