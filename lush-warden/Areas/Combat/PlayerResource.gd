@@ -14,6 +14,10 @@ signal AAAAAAAAAAAAAAHHHH_IM_DYING_PLEASE_HELP_ME
 
 func damage_taken(damage):
 	
+	print(self.name, " took ", damage, " damage!")
+	var Health_Percentage = int(100 * (float(Current_Health) / float(Max_Health)))
+	print(self.name, " has ", Health_Percentage, "% health remaining.")
+	
 	Current_Health -= damage
 	if Current_Health < (Max_Health / 2) and Below_50 == false:
 		Below_50 = true
