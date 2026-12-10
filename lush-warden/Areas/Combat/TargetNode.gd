@@ -9,11 +9,12 @@ class_name TurnBasedAgent
 @onready var Target_Icon: TextureRect = %TargetIcon
 @onready var Attack_Resource = preload("res://Areas/Combat/AttackResource.gd")
 @onready var Spawned = false
+@onready var Combat_Class
+@onready var Progress_Percentage = get_parent().get_parent().Progress_Percentage
 
 @export var FastAttack: Resource
 @export var MediumAttack: Resource
 @export var SlowAttack: Resource
-
 
 @export var Is_Active = false
 
@@ -30,7 +31,7 @@ signal Player_Turn_Started
 func get_global_position():
 	
 	return get_parent().global_position
-	
+
 func _selection_finished():
 	
 	Selection_Finished.emit()
@@ -41,7 +42,6 @@ func _ready() -> void:
 	_set_late_signals()
 	_set_group()
 	_determine_character_type()
-	
 
 func _determine_character_type():
 	
@@ -50,14 +50,47 @@ func _determine_character_type():
 	if is_in_group("Player"):
 		Character_Resource = PlayerCharacterResource
 	elif is_in_group("Enemies"):
-		Possible_Enemy_Types.pick_random()
+		Character_Resource = Possible_Enemy_Types.pick_random()
 	
+	_announce_name()
+
+func _announce_name():
+	
+	if Character_Resource == PlayerCharacterResource:
+		Combat_Class = "Player Character"
+	if Character_Resource == MossyDeerResource:
+		Combat_Class = "Mossy Deer"
+	if Character_Resource == LargeToadResource:
+		Combat_Class = "Large Toad"
+	if Character_Resource == RottingFrogResource:
+		Combat_Class = "Rotting Dart Frog"
+	if Character_Resource == VineBirdResource:
+		Combat_Class = "Vine-Wrapped Woodpecker"
+	if Character_Resource == MossyElkResource:
+		Combat_Class = "Mossy Elk"
+	if Character_Resource == MushroomToadResource:
+		Combat_Class = "Mushroom Toad"
+	if Character_Resource == SporeMothResource:
+		Combat_Class = "Spore Moth"
 
 func _set_possible_enemy_types():
 	pass
 	
-	Possible_Enemy_Types = [MossyDeerResource, LargeToadResource, ]
+	Possible_Enemy_Types = [MossyDeerResource]
 	
+	if Progress_Percentage >= 30:
+		Possible_Enemy_Types.append(LargeToadResource)
+	if Progress_Percentage >= 40:
+		Possible_Enemy_Types.append(RottingFrogResource)
+		Possible_Enemy_Types.append(VineBirdResource)
+	if Progress_Percentage >= 50:
+		Possible_Enemy_Types.append(MossyElkResource)
+	if Progress_Percentage >= 60:
+		Possible_Enemy_Types.erase(MossyDeerResource)
+		Possible_Enemy_Types.append(SporeMothResource)
+	if Progress_Percentage >= 70:
+		Possible_Enemy_Types.erase(LargeToadResource)
+		Possible_Enemy_Types.append(MushroomToadResource)
 
 func _input(event: InputEvent) -> void:
 	

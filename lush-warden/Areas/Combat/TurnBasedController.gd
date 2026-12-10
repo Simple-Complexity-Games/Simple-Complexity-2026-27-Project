@@ -50,6 +50,7 @@ func _set_turn_order():
 func _set_next_active_character():
 	
 	if Current_Character:
+		Current_Character.set_active(false)
 		Turn_Order.pop_front()
 	
 	if Turn_Order.is_empty():

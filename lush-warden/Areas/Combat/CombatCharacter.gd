@@ -20,9 +20,8 @@ func _ready() -> void:
 		await get_tree().create_timer((1.5 * Base_Initiative) + 0.5).timeout
 		get_node("Sprite").show()
 	
-		print(name, " readied with initiative of ", Base_Initiative)
 		var Health_Percentage = int(100 * (float(Current_Health) / float(Maximum_Health)))
-		print(name, " has ", Health_Percentage, "% health remaining.")
+		print(Target_Node.Combat_Class, " (", name, ") has an initiative of +", Base_Initiative, " and ", Health_Percentage, "% health remaining.")
 
 func _on_character_action(target: TurnBasedAgent, attack: Resource):
 	

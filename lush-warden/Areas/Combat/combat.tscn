@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://d4kii17tts1uv" path="res://Areas/Combat/CombatCharacter.gd" id="1_hcbub"]
 [ext_resource type="PackedScene" uid="uid://o5nfjbprwp7x" path="res://Areas/Combat/TurnBasedController.tscn" id="1_jfklj"]
+[ext_resource type="Script" uid="uid://b27d3u7xrfxgv" path="res://Common/Secratary_of_State.gd" id="1_kpwxl"]
 [ext_resource type="PackedScene" uid="uid://ccm4e5yqw4c57" path="res://Areas/Combat/TargetNode.tscn" id="2_0dlmo"]
 [ext_resource type="PackedScene" uid="uid://bbrysr4unum5v" path="res://Areas/Combat/AttackMenu.tscn" id="2_kcxw6"]
 [ext_resource type="Script" uid="uid://doot1u4v4seih" path="res://Areas/Combat/AttackMenu.gd" id="3_0dlmo"]
@@ -154,6 +155,7 @@ animations = [{
 }]
 
 [node name="Combat" type="Node2D" unique_id=2140955922]
+script = ExtResource("1_kpwxl")
 
 [node name="TurnBasedController" parent="." unique_id=1780561975 instance=ExtResource("1_jfklj")]
 
