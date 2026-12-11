@@ -9,9 +9,12 @@ var Dead = false
 @export var Attack_Strength := 0.8
 
 #Sets number of hits and avoidance method. 1 = block, 2 = strafe, 3 = backstep
-@export var Fast_Pattern = [3]
-@export var Medium_Pattern = [1]
-@export var Slow_Pattern = [2, 2, 3]
+var Fast_Pattern = [3]
+var Medium_Pattern = [1]
+var Slow_Pattern = [2, 2, 3]
+
+#Defines any special effects that attacks have
+var Slow_Ability = "SporeCloud"
 
 func _damage_taken(damage):
 	
