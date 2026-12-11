@@ -267,6 +267,7 @@ var menu_open_timer = Timer.new()
 
 
 func _ready() -> void:
+	self.add_child(menu_open_timer)
 	menu_open_timer.start(0)
 	
 	# This dict has to be defined in _ready() because it contains @onready vars which are not loaded until then
@@ -475,7 +476,7 @@ func _process(_delta) -> void:
 			if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
 				if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 					Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
-					#Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
+					Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 				previous_window_mode = DisplayServer.window_get_mode()
 				DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 				Window_Mode_Button.selected = Window_Mode_Index_Dict.find_key(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -1025,7 +1026,7 @@ func _on_window_mode_button_item_selected(index, called_externally = false):
 	Change_Override_Config("display/window/size/mode", Button_To_WindowMode_Index_Dict.get(index))
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
-		#Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
+		Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 	DisplayServer.window_set_mode(Window_Mode_Index_Dict.get(index))
 	InputMap.action_erase_events("ui_up")
 	InputMap.action_erase_events("ui_down")
@@ -1056,6 +1057,9 @@ func Save_Window_Position(x = null, y = null):
 		window_position.y = y
 	else:
 		window_position.y = DisplayServer.window_get_position().y
+	
+	Update_Config("Video", "Window_Position", window_position)
+	Save_Config(config)
 #endregion
 
 #region ------Navigation Functions------
@@ -1150,6 +1154,7 @@ func Create_Config(config_file):
 	config_file.set_value("Video", "Contrast", 1)
 	config_file.set_value("Video", "Saturation", 1)
 	config_file.set_value("Video", "Window_Mode", 0)
+	config_file.set_value("Video", "Window_Position", Vector2(DisplayServer.screen_get_size().x / 2, DisplayServer.screen_get_size().y / 2))
 	config_file.set_value("Video", "Screen_Shake", false)
 	config_file.set_value("Video", "Screen_Blur", false)
 	# Set default keybind values (wasd and zxc)
