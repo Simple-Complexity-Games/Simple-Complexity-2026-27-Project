@@ -126,6 +126,15 @@ func _confirm_target():
 func set_active(boolean: bool) -> void:
 	
 	Is_Active = boolean
+	
+	if is_in_group("Enemies"):
+		_start_enemy_turn()
+	elif is_in_group("Player"):
+		Player_Turn_Started.emit()
+
+func _start_enemy_turn():
+	
+	pass
 
 func _cancel_targeting():
 	
@@ -156,7 +165,7 @@ func _select_between_targets(event: InputEvent, targets: Array):
 	Target = targets[Current_Target_Index]
 	Target.set_target()
 	
-	print("Now targetting: ", Target.get_parent().name)
+	#print("Now targetting: ", Target.Combat_Class, " (", Target.get_parent().name, "), whos has ", Target.Character_Resource.Current_Health, " health remaining")
 
 func _deselect_all_targets():
 	
