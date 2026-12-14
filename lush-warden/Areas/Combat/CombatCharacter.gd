@@ -37,8 +37,6 @@ func _input(event: InputEvent):
 
 func _animation_example(target):
 	
-	#var running = true
-	
 	var Starting_Position = global_position
 	var Target_Position = target.get_global_position()
 	
@@ -58,12 +56,6 @@ func _animation_example(target):
 			theorbofpain.hide()
 			
 			await murdertween.finished
-			
-			
-		if get_node("TargetNode").is_in_group("Player"):
-			var animsprite = get_node("Sprite")
-			animsprite.play("playerready")
-			
 			
 		#running = false
 	#Target_Node.command_done()
