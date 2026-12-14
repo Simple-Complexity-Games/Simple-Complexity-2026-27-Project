@@ -24,10 +24,12 @@ func _set_after_all_ready():
 	
 func _set_later_signals():
 	
-	for Player: TurnBasedAgent in get_tree().get_nodes_in_group("TargetNodes"):
-		Player.Turn_Finished.connect(_on_turn_done)
+	Current_Character.Selection_Finished.connect(_on_turn_done)
+	print("connected to ", Current_Character.get_parent().name)
 	
 func _on_turn_done():
+	
+	print("turn succesfully finished")
 	
 	_set_next_active_character()
 
@@ -49,7 +51,10 @@ func _set_turn_order():
 	
 func _set_next_active_character():
 	
+	print("setting next active character")
+	
 	if Current_Character:
+		_set_later_signals()
 		Current_Character.set_active(false)
 		Turn_Order.pop_front()
 	
@@ -58,5 +63,5 @@ func _set_next_active_character():
 		_set_turn_order()
 	
 	Current_Character = Turn_Order[0]
+	print(Current_Character.get_parent().name, "'s turnbegins.")
 	Current_Character.set_active(true)
-	print(Current_Character, "'s turnbegins.")

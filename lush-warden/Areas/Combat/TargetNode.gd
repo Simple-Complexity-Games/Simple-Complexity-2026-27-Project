@@ -9,6 +9,7 @@ class_name TurnBasedAgent
 @onready var Target_Icon: TextureRect = %TargetIcon
 @onready var Attack_Resource = preload("res://Areas/Combat/AttackResource.gd")
 @onready var Spawned = false
+@onready var Attack_Type
 @onready var Combat_Class
 @onready var Progress_Percentage = get_parent().get_parent().Progress_Percentage
 
@@ -26,13 +27,15 @@ enum Character_Type {Enemy, Player}
 signal Target_Confirmed(target: TurnBasedAgent, command: Resource)
 signal Attack_Cancelled
 signal Selection_Finished
-signal Player_Turn_Started
+signal Turn_Started
 
 func get_global_position():
 	
 	return get_parent().global_position
 
 func _selection_finished():
+	
+	print(get_parent().name, "'s turn has been finished")
 	
 	Selection_Finished.emit()
 
@@ -103,14 +106,10 @@ func _input(event: InputEvent) -> void:
 		if node.Spawned == true:
 			All_Spawned_Enemies.append(node)
 	
-	var Player_Target = get_tree().get_first_node_in_group("Player")
-	
 	if Target in All_Spawned_Enemies:
 		_select_between_targets(event, All_Spawned_Enemies)
-	elif Target in Player_Target:
-		_select_between_targets(event, Player_Target)
 		
-	if event.is_action_pressed("Interact") and Target.Spawned == true:
+	if event.is_action_pressed("Interact") and Target.Spawned == true and get_tree().get_first_node_in_group("Player").Is_Active == true:
 		_confirm_target()
 	if event.is_action_pressed("Return"):
 		_cancel_targeting()
@@ -122,25 +121,54 @@ func _confirm_target():
 	_deselect_all_targets()
 	set_active(false)
 	Target = null
+	
+	_selection_finished()
 
 func set_active(boolean: bool) -> void:
 	
 	Is_Active = boolean
 	
+	if Is_Active == true:
+		print(get_parent().name, " is active.")
+	
 	if is_in_group("Enemies"):
 		_start_enemy_turn()
 	elif is_in_group("Player"):
-		Player_Turn_Started.emit()
+		Turn_Started.emit()
 
 func _start_enemy_turn():
 	
-	pass
+	print("test 2")
+	
+	if is_in_group("Enemies"):
+		Target = get_tree().get_first_node_in_group("Player")
+		
+	_enemy_attack_selection()
 
 func _cancel_targeting():
 	
 	Target = null
 	_deselect_all_targets()
 	Attack_Cancelled.emit()
+
+func _enemy_attack_selection():
+	
+	print("test 3")
+	
+	Attack_Type = randi_range(1, 3)
+	
+	if Attack_Type == 1:
+		Selected_Attack = FastAttack
+	if Attack_Type == 2:
+		Selected_Attack = MediumAttack
+	if Attack_Type == 3:
+		Selected_Attack = SlowAttack
+	
+	Target_Confirmed.emit(Target, Selected_Attack)
+	
+	print(Combat_Class, " (", get_parent().name, ") is targeting ", Target.get_parent().name, " with a ", Selected_Attack.name, ".")
+	
+	_selection_finished()
 
 func _select_between_targets(event: InputEvent, targets: Array):
 	
@@ -165,7 +193,7 @@ func _select_between_targets(event: InputEvent, targets: Array):
 	Target = targets[Current_Target_Index]
 	Target.set_target()
 	
-	#print("Now targetting: ", Target.Combat_Class, " (", Target.get_parent().name, "), whos has ", Target.Character_Resource.Current_Health, " health remaining")
+	print("Now targetting: ", Target.Combat_Class, " (", Target.get_parent().name, ")")
 
 func _deselect_all_targets():
 	
@@ -205,11 +233,11 @@ func _on_attack_pressed(command: Resource) -> void:
 	
 	if is_in_group("Player"):
 		Target = get_tree().get_first_node_in_group("Enemies")
-	elif is_in_group("Enemies"):
-		Target = get_tree().get_first_node_in_group("Player")
+	
 		
 	Target.set_target()
 
 func set_target():
 	
-	Target_Icon.show()
+	if not Target == get_tree().get_first_node_in_group("Player"):
+		Target_Icon.show()
