@@ -22,10 +22,12 @@ func _set_after_all_ready():
 	_set_next_active_character()
 	_set_later_signals()
 	
+	print("Encounter with ", (Encounter_Size - 1), " enemies has started")
+	
 func _set_later_signals():
 	
-	Current_Character.Selection_Finished.connect(_on_turn_done)
-	print("connected to ", Current_Character.get_parent().name)
+		Current_Character.Selection_Finished.connect(_on_turn_done)
+		print("connected to ", Current_Character.get_parent().name)
 	
 func _on_turn_done():
 	
@@ -45,16 +47,11 @@ func _set_turn_order():
 		if Turn_Order.size() < Encounter_Size:
 			node.Spawned = true
 			Turn_Order.append(node)
-	
-	print("Encounter with ", (Encounter_Size - 1), " enemies has started")
-	print("First to choose attacks: ", Turn_Order[1].get_parent().name)
-	
+
 func _set_next_active_character():
 	
 	print("setting next active character")
-	
 	if Current_Character:
-		_set_later_signals()
 		Current_Character.set_active(false)
 		Turn_Order.pop_front()
 	
@@ -63,5 +60,6 @@ func _set_next_active_character():
 		_set_turn_order()
 	
 	Current_Character = Turn_Order[0]
+	_set_later_signals()
 	print(Current_Character.get_parent().name, "'s turnbegins.")
 	Current_Character.set_active(true)
