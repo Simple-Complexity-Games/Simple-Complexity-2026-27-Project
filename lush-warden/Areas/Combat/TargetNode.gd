@@ -130,11 +130,11 @@ func set_active(boolean: bool) -> void:
 	
 	if Is_Active == true:
 		print(get_parent().name, " is active.")
-	
-	if is_in_group("Enemies"):
-		_start_enemy_turn()
-	elif is_in_group("Player"):
-		Turn_Started.emit()
+		
+		if is_in_group("Enemies"):
+			_start_enemy_turn()
+		elif is_in_group("Player"):
+			Turn_Started.emit()
 
 func _start_enemy_turn():
 	
