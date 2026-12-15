@@ -294,6 +294,8 @@ func _ready() -> void:
 	get_node("Video_Menu_Container/Window_Mode_Button").get_popup().canvas_item_default_texture_filter = TEXTURE_FILTER_NEAREST
 
 func _process(_delta) -> void:
+	#print(InputMap.action_get_events("ui_up"))
+	
 	if Music_Player.playing == false:
 		Music_Player.playing = true
 	
@@ -364,13 +366,19 @@ func _process(_delta) -> void:
 		if focus_owner is OptionButton:
 			# Show the OptionButton popup menu and bind ui_up and ui_down actions to allow the hovered item
 			# in the OptionButton to be changed. It's jank but works.
+			print("yay")
 			if focus_owner.get_popup().visible == false and not in_popup_menu:
+				print("yay2")
 				focus_owner.show_popup()
-				if InputMap.action_get_events("Up").size() == 1:
+				print(InputMap.action_get_events("Up").size())
+				if InputMap.action_get_events("Up").size() > 0:
+					print("rebinding")
 					InputMap.action_add_event("ui_up", InputMap.action_get_events("Up")[0])
 				if InputMap.action_get_events("Up").size() > 1:
+					print("rebinding")
 					InputMap.action_add_event("ui_up", InputMap.action_get_events("Up")[1])
-				if InputMap.action_get_events("Down").size() == 1:
+					print(InputMap.action_get_events("ui_up"))
+				if InputMap.action_get_events("Down").size() > 0:
 					InputMap.action_add_event("ui_down", InputMap.action_get_events("Down")[0])
 				if InputMap.action_get_events("Down").size() > 1:
 					InputMap.action_add_event("ui_down", InputMap.action_get_events("Down")[1])
@@ -463,9 +471,9 @@ func _process(_delta) -> void:
 			Load_Main_Menu()
 	if Input.is_action_just_pressed("Fullscreen"):
 		if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
-			if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
-				Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
-				Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
+			#if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
+				#Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
+				#Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 			previous_window_mode = DisplayServer.window_get_mode()
 			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 			Window_Mode_Button.selected = Window_Mode_Index_Dict.find_key(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -481,6 +489,7 @@ func _process(_delta) -> void:
 	if DisplayServer.window_get_mode() != previous_window_mode and DisplayServer.window_get_mode() not in unsupported_window_modes and DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
 		Window_Mode_Button.selected = Window_Mode_Index_Dict.find_key(DisplayServer.window_get_mode())
 		Change_Override_Config("display/window/size/mode", DisplayServer.window_get_mode())
+		Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 		previous_window_mode = DisplayServer.window_get_mode()
 	
 	# Autosave functionality logic
@@ -524,9 +533,11 @@ func _on_quit_button_mouse_entered() -> void:
 	Hover_SFX_Player.playing = true
 	Quit_Button.grab_focus()
 func _on_quit_button_button_down() -> void:
-	get_tree().quit()
+	Save_Config(config)
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
+		Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
+	get_tree().quit()
 
 func _on_reset_demo_button_mouse_entered() -> void:
 	Hover_SFX_Player.playing = true
@@ -571,6 +582,7 @@ func _on_options_done_button_button_down() -> void:
 	Save_Config(config)
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
+		Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 	Load_Main_Menu()
 #endregion
 
@@ -817,6 +829,7 @@ func _on_controls_done_button_button_down():
 	Save_Config(config)
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
+		Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 	Load_Options_Menu()
 
 # _input() - This function is used for listening for the rebind key when a rebinding sequence is initiated
@@ -948,6 +961,7 @@ func _on_audio_done_button_button_down() -> void:
 	Save_Config(config)
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
+		Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 	Load_Options_Menu()
 #endregion
 
@@ -1040,6 +1054,7 @@ func _on_video_done_button_button_down() -> void:
 	Save_Config(config)
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
+		Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 	Load_Options_Menu()
 
 # Function to save the current window size if in windowed mode to restore when launching or exiting fullscreen
@@ -1164,10 +1179,8 @@ func Create_Config(config_file):
 	config_file.set_value("Controls", "Artifacts", ["k81", "k16"])
 	config_file.set_value("Controls", "Menu", ["k27", "k77"])
 	
-	
-	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
-		Save_Window_Size(960, 540)
-		Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
+	Save_Window_Size(960, 540)
+	Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 
 func Get_Config(section, key, index = null):
 	if index != null:
@@ -1300,6 +1313,7 @@ func Apply_Config(config_file, utility = false):
 		Window_Mode_Button.selected = Button_To_WindowMode_Index_Dict.find_key(ProjectSettings.get_setting_with_override("display/window/size/mode"))
 		DisplayServer.window_set_size(Vector2(float(ProjectSettings.get_setting_with_override("display/window/size/window_width_override")), float(ProjectSettings.get_setting_with_override("display/window/size/window_height_override"))))
 		DisplayServer.window_set_position(config_file.get_value("Video", "Window_Position"))
+		DisplayServer.window_set_mode(ProjectSettings.get_setting_with_override("display/window/size/mode"))
 	#endregion
 
 # Save settings upon quitting application at window manager request
@@ -1308,6 +1322,7 @@ func _notification(what):
 		Save_Config(config)
 		if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 			Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
+			Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 	elif what == NOTIFICATION_WM_MOUSE_EXIT:
 		keyboard_navigation_mode = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
