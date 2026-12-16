@@ -26,6 +26,7 @@ func _set_after_all_ready():
 	
 func _set_later_signals():
 	
+	if not Current_Character.Selection_Finished.is_connected(_on_turn_done):
 		Current_Character.Selection_Finished.connect(_on_turn_done)
 		print("connected to ", Current_Character.get_parent().name)
 	
@@ -56,7 +57,7 @@ func _set_next_active_character():
 		Turn_Order.pop_front()
 	
 	if Turn_Order.is_empty():
-		#trigger_attacks()
+		#_trigger_attacks()
 		_set_turn_order()
 	
 	Current_Character = Turn_Order[0]

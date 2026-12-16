@@ -45,6 +45,8 @@ func _on_player_turn(character: TurnBasedAgent) -> void:
 
 func _player_turn_over(character: TurnBasedAgent):
 	
+	print("hidden")
+	
 	if character in get_tree().get_nodes_in_group("Player"):
 		hide()
 

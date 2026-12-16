@@ -79,8 +79,11 @@ func _announce_name():
 func _set_possible_enemy_types():
 	pass
 	
-	Possible_Enemy_Types = [MossyDeerResource]
+	Possible_Enemy_Types = [TutorialVineResource]
 	
+	if Progress_Percentage >= 20:
+		Possible_Enemy_Types.erase(TutorialVineResource)
+		Possible_Enemy_Types.append(MossyDeerResource)
 	if Progress_Percentage >= 30:
 		Possible_Enemy_Types.append(LargeToadResource)
 	if Progress_Percentage >= 40:
@@ -239,5 +242,4 @@ func _on_attack_pressed(command: Resource) -> void:
 
 func set_target():
 	
-	if not Target == get_tree().get_first_node_in_group("Player"):
-		Target_Icon.show()
+	Target_Icon.show()
