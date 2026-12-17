@@ -3,10 +3,6 @@ extends Control
 #region ------@onready Node Definitions------
 #var GameManager = load("res://scripts/game manager.gd")
 
-#delete
-@onready var message_communicated = false
-
-
 # General scene nodes
 @onready var Music_Player = get_node("Music_Player")
 @onready var Hover_SFX_Player = get_node("Hover_SFX_Player")
@@ -199,6 +195,7 @@ var Keycode_To_Button_Icon_File_Name_Dict = {
 	163:"Ctrl_Key_Dark.png", 
 	164:"Alt_Key_Dark.png", 
 	165:"Alt_Key_Dark.png",
+	4194305:"Esc_Key_Dark.png",
 	4194306:"Tab_Key_Dark.png",
 	4194310:"Enter_Tall_Key_Dark.png",
 	4194311:"Insert_Key_Dark.png",
@@ -244,6 +241,8 @@ var start_rebinding = false
 var rebinding = false
 var action_to_be_rebound: String
 
+var keybinding_input_processing_delay = 0.3
+
 # Config and saving vars
 var config = ConfigFile.new()
 var autosave_timer = null
@@ -255,6 +254,8 @@ var mouse_filters = []
 var warp_timer
 var warping = false
 var keyboard_navigation_mode = false
+
+var window_mode_button_hovered
 
 # Keyboard navigation vars
 var focus_owner
@@ -298,12 +299,6 @@ func _ready() -> void:
 	get_node("Video_Menu_Container/Window_Mode_Button").get_popup().canvas_item_default_texture_filter = TEXTURE_FILTER_NEAREST
 
 func _process(_delta) -> void:
-	#print(keyboard_navigation_mode)
-	
-	if not message_communicated == true:
-		print("Your print message has been temoprarily commented out so I could test. Feel free tr re-enable it.")
-		message_communicated = true
-	
 	if Music_Player.playing == false:
 		Music_Player.playing = true
 	
@@ -460,7 +455,8 @@ func _process(_delta) -> void:
 		slider_drag_step_timer.time_left = 0.0
 		action_hold_count = 8
 	
-	if Input.is_action_just_pressed("Return") or Input.is_action_just_pressed("Menu"):
+	if (Input.is_action_just_pressed("Return") or Input.is_action_just_pressed("Menu")) and not rebinding:
+		print("ehhhh")
 		if Video_Menu_Container.visible == true:
 			await _on_window_mode_button_item_selected(Button_To_WindowMode_Index_Dict.find_key(DisplayServer.window_get_mode()), true)
 		if InputMap.action_get_events("ui_up").size() > 0:
@@ -836,8 +832,11 @@ func _on_controls_done_button_button_down():
 
 # _input() - This function is used for listening for the rebind key when a rebinding sequence is initiated
 func _input(event):
+	if event is InputEventKey:
+		print(event.keycode)
+	
 	if event is InputEventMouseButton and focus_owner is OptionButton:
-		if focus_owner.get_popup().visible == true:
+		if focus_owner.get_popup().visible == true and not window_mode_button_hovered:
 			in_popup_menu = false
 			InputMap.action_erase_events("ui_up")
 			InputMap.action_erase_events("ui_down")
@@ -863,7 +862,8 @@ func _input(event):
 				Rebind_Action_To_Primary_Icon_Node_Dict.get(action_to_be_rebound).texture = load(button_icon_folder_path+Mouse_Index_To_Button_Icon_File_Name_Dict.get(event.button_index))
 			else:
 				Rebind_Action_To_Primary_Icon_Node_Dict.get(action_to_be_rebound).texture = load(blank_button_icon_folder_path+blank_key_texture_name)
-			rebinding = false
+			get_tree().create_timer(keybinding_input_processing_delay, true, true, true).timeout.connect(_on_keybind_input_delay_timer_timeout)
+			get_viewport().set_input_as_handled()
 		elif event is InputEventKey:
 			# Set secondary rebind slot icon to the primary slot's old image to make room for the new bind
 			Rebind_Action_To_Secondary_Icon_Node_Dict.get(action_to_be_rebound).texture = Rebind_Action_To_Primary_Icon_Node_Dict.get(action_to_be_rebound).texture
@@ -882,7 +882,8 @@ func _input(event):
 				Rebind_Action_To_Primary_Icon_Node_Dict.get(action_to_be_rebound).texture = load(button_icon_folder_path+Keycode_To_Button_Icon_File_Name_Dict.get(event.physical_keycode))
 			else:
 				Rebind_Action_To_Primary_Icon_Node_Dict.get(action_to_be_rebound).texture = load(blank_button_icon_folder_path+blank_key_texture_name)
-			rebinding = false
+			get_tree().create_timer(keybinding_input_processing_delay, true, true, true).timeout.connect(_on_keybind_input_delay_timer_timeout)
+			get_viewport().set_input_as_handled()
 		# Set the input as handled so it doesn't effect anything else in game
 		get_viewport().set_input_as_handled()
 		# Set the hsv value of the rebound icon's modulate back to 1 once rebinding is finished
@@ -916,6 +917,9 @@ func _input(event):
 			Set_Hoverable_Control_Mouse_Filters_To_List(mouse_filters)
 			InputMap.action_erase_events("ui_up")
 			InputMap.action_erase_events("ui_down")
+
+func _on_keybind_input_delay_timer_timeout():
+	rebinding = false
 #endregion
 
 #region ------Audio Menu Functions------
@@ -1026,10 +1030,12 @@ func _on_screen_blur_button_button_down():
 func _on_window_mode_button_mouse_entered():
 	Hover_SFX_Player.playing = true
 	Window_Mode_Button.grab_focus()
+	window_mode_button_hovered = true
+func _on_window_mode_button_mouse_exited():
+	window_mode_button_hovered = false
 func _on_window_mode_button_button_down():
-	if not keyboard_navigation_mode:
+	if not in_popup_menu or not keyboard_navigation_mode:
 		Window_Mode_Button.grab_focus()
-	if not in_popup_menu:
 		in_popup_menu = true
 	focus_owner = get_viewport().gui_get_focus_owner()
 	if InputMap.action_get_events("Up").size() > 0:
