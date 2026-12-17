@@ -37,15 +37,11 @@ func _set_latest_signals():
 	
 func _on_player_turn(character: TurnBasedAgent) -> void:
 	
-	print("menu understands that player's turn has started")
-	
 	if character in get_tree().get_nodes_in_group("Player"):
 		_set_attack_options(character)
 		show()
 
 func _player_turn_over(character: TurnBasedAgent):
-	
-	print("hidden")
 	
 	if character in get_tree().get_nodes_in_group("Player"):
 		hide()
@@ -53,11 +49,11 @@ func _player_turn_over(character: TurnBasedAgent):
 func _on_attack_pressed(command: Resource):
 	
 	Attack_Selected.emit(command)
-	print(command.name)
+	#print(command.name)
 	
 func _set_attack_options(character: TurnBasedAgent):
 	
-	print("setting attack options")
+	#print("setting attack options")
 	
 	if character.FastAttack:
 		Fast_Attack_Button.pressed.connect(_on_attack_pressed.bind(character.FastAttack))

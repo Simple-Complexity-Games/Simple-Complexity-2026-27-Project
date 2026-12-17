@@ -158,6 +158,9 @@ animations = [{
 script = ExtResource("1_kpwxl")
 
 [node name="TurnBasedController" parent="." unique_id=1780561975 instance=ExtResource("1_jfklj")]
+Fast_Attack_Resource = ExtResource("5_mwrcc")
+Medium_Attack_Resource = ExtResource("6_jfklj")
+Slow_Attack_Resource = ExtResource("7_kpwxl")
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=110476534]
 z_index = -10
