@@ -12,6 +12,7 @@ class_name TurnBasedAgent
 @onready var Attack_Type
 @onready var Combat_Class
 @onready var Progress_Percentage = get_parent().get_parent().Progress_Percentage
+@onready var Base_Initiative = get_parent().Base_Initiative
 
 @export var FastAttack: Resource
 @export var MediumAttack: Resource
@@ -35,7 +36,7 @@ func get_global_position():
 
 func _selection_finished():
 	
-	print(get_parent().name, "'s turn has been finished")
+	#print(get_parent().name, "'s turn has been finished")
 	
 	Selection_Finished.emit()
 
@@ -132,7 +133,7 @@ func set_active(boolean: bool) -> void:
 	Is_Active = boolean
 	
 	if Is_Active == true:
-		print(get_parent().name, " is active.")
+		#print(get_parent().name, " is active.")
 		
 		if is_in_group("Enemies"):
 			_start_enemy_turn()
@@ -140,8 +141,6 @@ func set_active(boolean: bool) -> void:
 			Turn_Started.emit()
 
 func _start_enemy_turn():
-	
-	print("test 2")
 	
 	if is_in_group("Enemies"):
 		Target = get_tree().get_first_node_in_group("Player")
@@ -155,8 +154,6 @@ func _cancel_targeting():
 	Attack_Cancelled.emit()
 
 func _enemy_attack_selection():
-	
-	print("test 3")
 	
 	Attack_Type = randi_range(1, 3)
 	
@@ -196,7 +193,7 @@ func _select_between_targets(event: InputEvent, targets: Array):
 	Target = targets[Current_Target_Index]
 	Target.set_target()
 	
-	print("Now targetting: ", Target.Combat_Class, " (", Target.get_parent().name, ")")
+	#print("Now targetting: ", Target.Combat_Class, " (", Target.get_parent().name, ")")
 
 func _deselect_all_targets():
 	

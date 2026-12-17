@@ -3,10 +3,6 @@ extends Control
 #region ------@onready Node Definitions------
 #var GameManager = load("res://scripts/game manager.gd")
 
-#delete
-@onready var message_communicated = false
-
-
 # General scene nodes
 @onready var Music_Player = get_node("Music_Player")
 @onready var Hover_SFX_Player = get_node("Hover_SFX_Player")
@@ -298,11 +294,6 @@ func _ready() -> void:
 	get_node("Video_Menu_Container/Window_Mode_Button").get_popup().canvas_item_default_texture_filter = TEXTURE_FILTER_NEAREST
 
 func _process(_delta) -> void:
-	#print(keyboard_navigation_mode)
-	
-	if not message_communicated == true:
-		print("Your print message has been temoprarily commented out so I could test. Feel free tr re-enable it.")
-		message_communicated = true
 	
 	if Music_Player.playing == false:
 		Music_Player.playing = true

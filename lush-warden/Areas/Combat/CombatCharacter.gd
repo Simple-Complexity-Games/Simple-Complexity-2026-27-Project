@@ -13,7 +13,7 @@ func _ready() -> void:
 	await get_tree().create_timer(0.15).timeout
 	
 	
-	if not get_node("TargetNode").is_in_group("Player"):
+	if not Target_Node.is_in_group("Player"):
 		Base_Initiative = (float(randi_range(1, 9))/10)
 		
 	if Target_Node.Spawned == true:
@@ -25,7 +25,7 @@ func _ready() -> void:
 
 func _on_character_action(target: TurnBasedAgent, attack: Resource):
 	
-	_animation_example(target)
+	animation_example(target)
 #everything below this to be deleted once proper animations are implimented
 func _input(event: InputEvent):
 	
@@ -33,16 +33,16 @@ func _input(event: InputEvent):
 	
 	
 	if event.is_action_pressed("murdertest"):
-		_animation_example(targ2et)
+		animation_example(targ2et)
 
-func _animation_example(target):
+func animation_example(target):
 	
 	var Starting_Position = global_position
 	var Target_Position = target.get_global_position()
 	
 	if Target_Node.Spawned == true:
-		if not get_node("TargetNode").is_in_group("Player"):
-			var theorbofpain = get_node("TargetNode").get_node("orbofpain")
+		if not Target_Node.is_in_group("Player"):
+			var theorbofpain = Target_Node.get_node("orbofpain")
 			var animsprite = get_node("Sprite")
 			animsprite.play("murderorbshoot")
 			await get_tree().create_timer(0.5).timeout
