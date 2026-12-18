@@ -519,6 +519,9 @@ func _on_start_button_mouse_entered() -> void:
 	Hover_SFX_Player.playing = true
 	Start_Button.grab_focus()
 func _on_start_button_button_down() -> void:
+	Save_Window_Size()
+	Save_Window_Position()
+	Save_Config(config)
 	Start_Game()
 # Options button
 func _on_options_button_mouse_entered() -> void:

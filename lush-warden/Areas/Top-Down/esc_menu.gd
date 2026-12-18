@@ -264,13 +264,15 @@ var config_update_cooldown_timer
 
 # Main menu status vars
 var menu_open = false
+var menu_open_delayed = false
 var menu_open_timer = Timer.new()
 #endregion
 
 
 func _ready() -> void:
+	menu_open_timer.autostart = false
+	menu_open_timer.timeout.connect(_on_menu_open_timer_timeout)
 	self.add_child(menu_open_timer)
-	menu_open_timer.start(0)
 	
 	# This dict has to be defined in _ready() because it contains @onready vars which are not loaded until then
 	Rebind_Action_To_Primary_Icon_Node_Dict = {"Left":Left_Bind_1, "Right":Right_Bind_1, 
@@ -301,18 +303,22 @@ func _ready() -> void:
 	get_node("Video_Menu_Container/Window_Mode_Button").get_popup().canvas_item_default_texture_filter = TEXTURE_FILTER_NEAREST
 
 func _process(_delta) -> void:
+	print(keyboard_navigation_mode)
+	print(menu_open_timer.time_left)
+	
+	if Input.is_action_just_pressed("Return") and menu_open:
+		#keyboard_navigation_mode = false
+		#Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		#Set_Hoverable_Control_Mouse_Filters_To_List(mouse_filters)
+		InputMap.action_erase_events("ui_up")
+		InputMap.action_erase_events("ui_down")
 	if Input.is_action_just_pressed("Menu"):
 		if menu_open == false:
 			Open_Menu()
+			print("opening!")
 		else:
 			Close_Menu()
-	
-	if Input.is_action_just_pressed("Return") or Input.is_action_just_pressed("Menu"):
-		keyboard_navigation_mode = false
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		Set_Hoverable_Control_Mouse_Filters_To_List(mouse_filters)
-		InputMap.action_erase_events("ui_up")
-		InputMap.action_erase_events("ui_down")
+			print("closing!")
 	
 	if menu_open:
 		if Input.get_last_mouse_velocity().length() == 0:
@@ -462,7 +468,7 @@ func _process(_delta) -> void:
 			slider_drag_step_timer.time_left = 0.0
 			action_hold_count = 8
 		
-		if (Input.is_action_just_pressed("Return") or Input.is_action_just_pressed("Menu")) and not rebinding:
+		if (Input.is_action_just_pressed("Return") or Input.is_action_just_pressed("Menu")) and not rebinding and menu_open_delayed:
 			_on_window_mode_button_item_selected(Button_To_WindowMode_Index_Dict.find_key(DisplayServer.window_get_mode()), true)
 			if InputMap.action_get_events("ui_up").size() > 0:
 				Apply_Config(config)
@@ -472,7 +478,7 @@ func _process(_delta) -> void:
 				Load_Options_Menu()
 			elif Options_Menu_Container.visible == true:
 				Load_Main_Menu()
-			elif Main_Menu_Container.visible == true and Input.is_action_just_pressed("Return"):
+			elif Main_Menu_Container.visible == true:
 				Close_Menu()
 		if Input.is_action_just_pressed("Fullscreen"):
 			if DisplayServer.window_get_mode() != DisplayServer.WINDOW_MODE_FULLSCREEN:
@@ -540,6 +546,10 @@ func _on_back_button_button_down() -> void:
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
 	get_tree().change_scene_to_file("res://Areas/UI/Main_Menu/main_menu.tscn")
+
+func _on_menu_open_timer_timeout():
+	menu_open_delayed = true
+	menu_open_timer.paused = true
 #endregion
 
 #region ------Options Menu Functions------
@@ -880,7 +890,8 @@ func _input(event):
 		# Grey out action icon to show the rebinding process is active by setting hsv value to 0
 		Rebind_Action_To_Secondary_Icon_Node_Dict.get(action_to_be_rebound).modulate.v = 0.5
 	
-	if event is InputEventMouseButton:
+	if event is InputEventMouseButton and menu_open_timer.time_left == 0:
+		print("mouse")
 		if keyboard_navigation_mode:
 			keyboard_navigation_mode = false
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -889,6 +900,7 @@ func _input(event):
 				InputMap.action_erase_events("ui_up")
 				InputMap.action_erase_events("ui_down")
 	if event is InputEventMouseMotion and menu_open_timer.time_left == 0:
+		print("mouse motion")
 		if (
 				((last_mouse_hover_position.distance_to(mouse_hide_position) < 50
 				and event.relative.length() > 3) or event.relative.length() > 300)
@@ -1075,10 +1087,13 @@ func Close_Menu():
 	#GameManager.set("pos_x", 650)
 	#GameManager.set("pos_x", 22)
 	menu_open = false
+	menu_open_delayed = false
 	self.visible = false
 	get_parent().get_node("Encounter_Timer").set_paused(false)
 
 func Open_Menu():
+	print("opening menu")
+	menu_open_timer.paused = false
 	menu_open_timer.start(3)
 	menu_open = true
 	Load_Main_Menu()
@@ -1309,7 +1324,6 @@ func Apply_Config(config_file, utility = false):
 		Screen_Blur_Button.button_pressed = config_file.get_value("Video", "Screen_Blur")
 		# Window setting
 		Window_Mode_Button.selected = Button_To_WindowMode_Index_Dict.find_key(ProjectSettings.get_setting_with_override("display/window/size/mode"))
-		DisplayServer.window_set_size(Vector2(float(ProjectSettings.get_setting_with_override("display/window/size/window_width_override")), float(ProjectSettings.get_setting_with_override("display/window/size/window_height_override"))))
 	#endregion
 
 # Save settings upon quitting application at window manager request
