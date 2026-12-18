@@ -250,6 +250,8 @@ var warp_timer
 var warping = false
 var keyboard_navigation_mode = false
 
+var window_mode_button_hovered
+
 # Keyboard navigation vars
 var focus_owner
 var dragging_slider = null
@@ -305,7 +307,7 @@ func _process(_delta) -> void:
 		else:
 			Close_Menu()
 	
-	if (Input.is_action_just_pressed("Return") or Input.is_action_just_pressed("Menu")) and menu_open:
+	if Input.is_action_just_pressed("Return") or Input.is_action_just_pressed("Menu"):
 		keyboard_navigation_mode = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		Set_Hoverable_Control_Mouse_Filters_To_List(mouse_filters)
@@ -460,7 +462,7 @@ func _process(_delta) -> void:
 			slider_drag_step_timer.time_left = 0.0
 			action_hold_count = 8
 		
-		if Input.is_action_just_pressed("Return") or Input.is_action_just_pressed("Menu"):
+		if (Input.is_action_just_pressed("Return") or Input.is_action_just_pressed("Menu")) and not rebinding:
 			_on_window_mode_button_item_selected(Button_To_WindowMode_Index_Dict.find_key(DisplayServer.window_get_mode()), true)
 			if InputMap.action_get_events("ui_up").size() > 0:
 				Apply_Config(config)
@@ -818,9 +820,11 @@ func _on_controls_done_button_button_down():
 # _input() - This function is used for listening for the rebind key when a rebinding sequence is initiated
 func _input(event):
 	if event is InputEventMouseButton and focus_owner is OptionButton:
-		if focus_owner.get_popup().visible == true:
+		if focus_owner.get_popup().visible == true and not window_mode_button_hovered:
+			in_popup_menu = false
 			InputMap.action_erase_events("ui_up")
 			InputMap.action_erase_events("ui_down")
+			_on_window_mode_button_item_selected(Button_To_WindowMode_Index_Dict.find_key(DisplayServer.window_get_mode()), true)
 	
 	# Only rebind controls if the rebinding flag has been set to true
 	if rebinding and event.is_action_type() and !event.is_echo() and event.is_pressed():
@@ -881,13 +885,14 @@ func _input(event):
 			keyboard_navigation_mode = false
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			Set_Hoverable_Control_Mouse_Filters_To_List(mouse_filters)
-			InputMap.action_erase_events("ui_up")
-			InputMap.action_erase_events("ui_down")
+			if not in_popup_menu:
+				InputMap.action_erase_events("ui_up")
+				InputMap.action_erase_events("ui_down")
 	if event is InputEventMouseMotion and menu_open_timer.time_left == 0:
 		if (
 				((last_mouse_hover_position.distance_to(mouse_hide_position) < 50
 				and event.relative.length() > 3) or event.relative.length() > 300)
-				and keyboard_navigation_mode
+				and keyboard_navigation_mode and (not in_popup_menu)
 		):
 			keyboard_navigation_mode = false
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -1003,12 +1008,14 @@ func _on_screen_blur_button_button_down():
 func _on_window_mode_button_mouse_entered():
 	Hover_SFX_Player.playing = true
 	Window_Mode_Button.grab_focus()
+	window_mode_button_hovered = true
+func _on_window_mode_button_mouse_exited():
+	window_mode_button_hovered = false
 func _on_window_mode_button_button_down():
-	in_popup_menu = true
+	if not in_popup_menu or not keyboard_navigation_mode:
+		Window_Mode_Button.grab_focus()
+		in_popup_menu = true
 	focus_owner = get_viewport().gui_get_focus_owner()
-	hovered_window_mode_button_item = focus_owner.selected
-	if focus_owner is OptionButton and focus_owner.get_popup().visible:
-		focus_owner.button_pressed = false
 	if InputMap.action_get_events("Up").size() > 0:
 		InputMap.action_add_event("ui_up", InputMap.action_get_events("Up")[0])
 	if InputMap.action_get_events("Up").size() > 1:
@@ -1038,6 +1045,7 @@ func _on_video_done_button_button_down() -> void:
 	Save_Config(config)
 	if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 		Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
+		Save_Window_Position(DisplayServer.window_get_position().x, DisplayServer.window_get_position().y)
 	Load_Options_Menu()
 
 # Function to save the current window size if in windowed mode to restore when launching or exiting fullscreen
@@ -1310,18 +1318,19 @@ func _notification(what):
 		Save_Config(config)
 		if DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_WINDOWED:
 			Save_Window_Size(DisplayServer.window_get_size().x, DisplayServer.window_get_size().y)
-	elif what == NOTIFICATION_WM_MOUSE_EXIT:
+	#elif what == NOTIFICATION_WM_MOUSE_EXIT:
+		#keyboard_navigation_mode = false
+		#Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		#if mouse_filters.size() > 0:
+			#Set_Hoverable_Control_Mouse_Filters_To_List(mouse_filters)
+		#InputMap.action_erase_events("ui_up")
+		#InputMap.action_erase_events("ui_down")
+	elif what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		keyboard_navigation_mode = false
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		if mouse_filters.size() > 0:
 			Set_Hoverable_Control_Mouse_Filters_To_List(mouse_filters)
-		InputMap.action_erase_events("ui_up")
-		InputMap.action_erase_events("ui_down")
-	elif what == NOTIFICATION_FOCUS_EXIT:
-		keyboard_navigation_mode = false
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-		if mouse_filters.size() > 0:
-			Set_Hoverable_Control_Mouse_Filters_To_List(mouse_filters)
+		in_popup_menu = false
 		InputMap.action_erase_events("ui_up")
 		InputMap.action_erase_events("ui_down")
 #endregion
