@@ -5,4 +5,5 @@
 [resource]
 script = ExtResource("1_od5po")
 name = "Medium Attack"
+Damage_Mulitplier = 60
 metadata/_custom_type_script = "uid://dl0txwan32bt"

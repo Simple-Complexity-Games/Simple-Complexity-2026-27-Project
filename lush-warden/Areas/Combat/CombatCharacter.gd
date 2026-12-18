@@ -25,15 +25,8 @@ func _ready() -> void:
 
 func _on_character_action(target: TurnBasedAgent, attack: Resource):
 	
-	animation_example(target)
-#everything below this to be deleted once proper animations are implimented
-func _input(event: InputEvent):
-	
-	var targ2et = get_tree().get_first_node_in_group("Player")
-	
-	
-	if event.is_action_pressed("murdertest"):
-		animation_example(targ2et)
+	if Target_Node.Spawned == true:
+		animation_example(target)
 
 func animation_example(target):
 	

@@ -8,6 +8,7 @@ class_name TurnBasedAgent
 
 @onready var Target_Icon: TextureRect = %TargetIcon
 @onready var Attack_Resource = preload("res://Areas/Combat/AttackResource.gd")
+@onready var TurnBasedControllerNode = $"../../TurnBasedController"
 @onready var Spawned = false
 @onready var Attack_Type
 @onready var Combat_Class
@@ -128,6 +129,11 @@ func _confirm_target():
 	
 	_selection_finished()
 
+func _check_death():
+	
+	if Character_Resource.Dead == true:
+		Spawned = false
+
 func set_active(boolean: bool) -> void:
 	
 	Is_Active = boolean
@@ -223,6 +229,7 @@ func _set_late_signals():
 	
 	var Attack_Menu = get_tree().get_first_node_in_group("AttackMenu")
 	Attack_Menu.Attack_Selected.connect(_on_attack_pressed)
+	TurnBasedControllerNode.Check_Death.connect(_check_death)
 
 func _on_attack_pressed(command: Resource) -> void:
 	

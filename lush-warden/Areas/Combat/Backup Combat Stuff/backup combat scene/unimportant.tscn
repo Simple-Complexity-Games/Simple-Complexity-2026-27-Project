@@ -1,6 +1,0 @@
-[gd_scene format=3 uid="uid://d0xqwy0dv54ep"]
-
-[ext_resource type="Script" uid="uid://b8rmdpo8pxjgy" path="res://Areas/Combat/Backup Combat Stuff/backup combat scene/The Game Within The Game.gd" id="1_5qh2r"]
-
-[node name="Unimportant" type="Node2D" unique_id=1766449999]
-script = ExtResource("1_5qh2r")
