@@ -1,6 +1,8 @@
 extends Node
 class_name TurnBasedController
 
+@onready var Attack_Menu = $"../CanvasLayer/AttackMenu"
+
 var Possible_Characters: Array[TurnBasedAgent] = []
 var Encounter_Size = 0
 var Turn_Order: Array[TurnBasedAgent] = []
@@ -13,6 +15,8 @@ var Attack_Order: Array[TurnBasedAgent] = []
 @export var Fast_Attack_Resource: Resource
 @export var Medium_Attack_Resource: Resource
 @export var Slow_Attack_Resource: Resource
+
+signal Check_Death
 
 func _ready() -> void:
 	
@@ -49,13 +53,19 @@ func _set_turn_order():
 	var Player = get_tree().get_nodes_in_group("Player")
 	var Enemies = get_tree().get_nodes_in_group("Enemies")
 	
-	for node in Player + Enemies:
-		Possible_Characters.append(node)
+	if Player.size() >= 1:
+		for node in Player + Enemies:
+			Possible_Characters.append(node)
+	elif Player.size == 0:
+		_player_loss()
 	
 	for node in Possible_Characters:
 		if Turn_Order.size() < Encounter_Size:
 			node.Spawned = true
 			Turn_Order.append(node)
+
+func _player_loss():
+	pass
 
 func _set_next_active_character():
 	
@@ -65,13 +75,16 @@ func _set_next_active_character():
 		Turn_Order.pop_front()
 	
 	if Turn_Order.is_empty():
+		Attack_Menu.hide()
 		_set_turn_order()
 		_set_attack_speed_groups()
 		#_trigger_attacks()
+		Check_Death.emit()
+		await get_tree().create_timer(2).timeout
+		Attack_Menu.show()
 	
 	Current_Character = Turn_Order[0]
 	_set_later_signals()
-	print(Current_Character.get_parent().name, "'s turnbegins.")
 	Current_Character.set_active(true)
 
 func _set_attack_speed_groups():

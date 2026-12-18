@@ -5,4 +5,5 @@
 [resource]
 script = ExtResource("1_u4dmx")
 name = "Fast Attack"
+Damage_Mulitplier = 30
 metadata/_custom_type_script = "uid://dl0txwan32bt"
